@@ -5,7 +5,7 @@
 
 Interface Web3 demonstrativa que apresenta uma vitrine para o conceito AUR I.D associado ao ecossistema TON. O repositório contém uma interface React/Vite e um servidor Express que serve os arquivos estáticos compilados.
 
-> **Aviso importante:** a interface contém estados e valores demonstrativos. A tela simula conexão de carteira, endereço de contrato, saldo e cálculo de recompensa; o código consultado não comprova conexão real com uma carteira TON, contrato inteligente implantado, staking, transações ou pool de liquidez. Não envie fundos nem utilize os valores exibidos como dados financeiros reais.
+> **Aviso importante:** a interface contém estados e valores demonstrativos. A interface ainda não comprova conexão real com carteira TON, contrato inteligente implantado, staking, transações ou pool de liquidez. Os controles de carteira e staking permanecem indisponíveis até a integração e os testes. Não envie fundos nem interprete a interface como oferta de ativo.
 
 ## Objetivo
 
@@ -64,6 +64,10 @@ Antes de qualquer integração real:
 4. Faça revisão independente dos contratos inteligentes e dos cálculos financeiros.
 5. Exiba claramente rede, taxas, riscos e estado real de cada transação.
 6. Não prometa rendimento nem apresente simulações como retorno garantido.
+
+## Plano de implantação
+
+Consulte [PLANO-IMPLANTACAO-TON.md](docs/PLANO-IMPLANTACAO-TON.md) para os bloqueios, requisitos de segurança e etapas de testnet/mainnet.
 
 ## Estado do projeto
 
