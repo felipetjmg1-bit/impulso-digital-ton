@@ -625,8 +625,6 @@ export default function Home() {
                 <p className="text-xs text-slate-400 mt-3">Responsável pela concepção do projeto AUR I.D. Informações sobre equipe, parceiros, auditorias e integrações serão publicadas somente após confirmação documental.</p>
               </div>
 
-              </div>
-
             </div>
           </div>
 
