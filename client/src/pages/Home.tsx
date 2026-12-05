@@ -29,27 +29,20 @@ export default function Home() {
   const [copied, setCopied] = useState(false);
   const [walletConnected, setWalletConnected] = useState(false);
   const [walletAddress, setWalletAddress] = useState("");
-  const [aurBalance] = useState("12,450.00");
+  const aurBalance = "Saldo indisponível até integração on-chain";
   const [isWalletModalOpen, setIsWalletModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [stakingAmount, setStakingAmount] = useState([5000]);
   const [activeLang, setActiveLang] = useState("PT");
 
-  const contractAddress = "EQD_ImpulsoDigital_AUR_ID_TON_Contract_2026_x89";
+  const contractAddress = "Contrato ainda não implantado";
 
   const handleCopyContract = () => {
-    navigator.clipboard.writeText(contractAddress);
-    setCopied(true);
-    toast.success("Endereço do Contrato AUR I.D copiado para a área de transferência!");
-    setTimeout(() => setCopied(false), 3000);
+    toast.info("O endereço do contrato será publicado após implantação e verificação na TON.");
   };
 
   const handleConnectWallet = (provider: string) => {
-    const mockAddr = "UQCt8...v9Z2_ImpulsoWallet";
-    setWalletAddress(mockAddr);
-    setWalletConnected(true);
-    setIsWalletModalOpen(false);
-    toast.success(`Carteira conectada via ${provider} com sucesso!`);
+    toast.info(`A conexão ${provider} ainda não está ativa. A integração TON Connect será habilitada após testes de segurança.`);
   };
 
   const handleDisconnectWallet = () => {
@@ -57,8 +50,6 @@ export default function Home() {
     setWalletAddress("");
     toast.info("Carteira desconectada.");
   };
-
-  const calculatedReward = (stakingAmount[0] * 0.185).toFixed(2);
 
   return (
     <div className="min-h-screen bg-[#08080c] text-slate-100 relative overflow-hidden bg-grid-pattern selection:bg-[#4285F4]/30 selection:text-[#4285F4]">
@@ -136,10 +127,10 @@ export default function Home() {
                 <DialogContent className="glass-panel border-white/15 text-slate-100 sm:max-w-md">
                   <DialogHeader>
                     <DialogTitle className="text-xl font-bold font-['Space_Grotesk'] text-gradient-google">
-                      Conectar à Rede TON
+                      Integração TON Connect em preparação
                     </DialogTitle>
                     <DialogDescription className="text-slate-400">
-                      Selecione sua carteira Web3 compatível com a TON para acessar o ecossistema AUR I.D.
+                      A conexão real de carteira ainda está em desenvolvimento. Nenhuma chave ou frase de recuperação será solicitada por este site.
                     </DialogDescription>
                   </DialogHeader>
                   <div className="space-y-3 py-4">
@@ -416,7 +407,7 @@ export default function Home() {
                 </p>
               </div>
               <div className="pt-6 mt-6 border-t border-white/10 flex items-center justify-between text-xs font-mono text-[#34A853]">
-                <span>APY 18.5%</span>
+                <span>APY Não definida</span>
                 <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </div>
             </div>
@@ -513,7 +504,7 @@ export default function Home() {
             <div id="staking" className="lg:col-span-6">
               <div className="glass-panel p-8 rounded-3xl border border-white/20 relative shadow-2xl google-glow-blue">
                 <div className="absolute top-0 right-0 px-4 py-1.5 bg-[#4285F4]/20 text-[#4285F4] rounded-bl-2xl text-xs font-mono font-bold">
-                  Simulador de Staking APY 18.5%
+                  Simulador de Staking APY Não definida
                 </div>
 
                 <h3 className="text-2xl font-bold font-['Space_Grotesk'] mb-2">Simule Seus Ganhos</h3>
@@ -543,16 +534,16 @@ export default function Home() {
 
                   <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3">
                     <div className="flex justify-between items-center text-sm">
-                      <span className="text-slate-400">Rendimento Anual Estimado:</span>
-                      <span className="font-mono font-bold text-[#34A853] text-base">+{calculatedReward} AUR I.D</span>
+                      <span className="text-slate-400">Simulação de rendimento:</span>
+                      <span className="font-mono font-bold text-[#34A853] text-base">Não disponível</span>
                     </div>
                     <div className="flex justify-between items-center text-sm">
-                      <span className="text-slate-400">APY Base na TON:</span>
-                      <span className="font-mono font-bold text-[#FBBC05]">18.5%</span>
+                      <span className="text-slate-400">Taxa de rendimento:</span>
+                      <span className="font-mono font-bold text-[#FBBC05]">Não definida</span>
                     </div>
                     <div className="flex justify-between items-center text-sm">
-                      <span className="text-slate-400">Período de Lock:</span>
-                      <span className="font-mono font-bold text-white">30 Dias</span>
+                      <span className="text-slate-400">Staking:</span>
+                      <span className="font-mono font-bold text-white">Não implantado</span>
                     </div>
                   </div>
 
@@ -562,12 +553,12 @@ export default function Home() {
                         toast.error("Por favor, conecte sua carteira TON primeiro.");
                         setIsWalletModalOpen(true);
                       } else {
-                        toast.success(`Staking de ${stakingAmount[0]} AUR I.D iniciado com sucesso na rede TON!`);
+                        toast.success(`Staking não está disponível: contrato ainda não implantado.`);
                       }
                     }}
                     className="w-full bg-gradient-to-r from-[#4285F4] via-[#34A853] to-[#FBBC05] text-white font-bold py-4 rounded-xl shadow-lg hover:opacity-90 transition-all text-base"
                   >
-                    Iniciar Staking de AUR I.D
+                    Staking indisponível
                   </Button>
                 </div>
 
@@ -635,39 +626,11 @@ export default function Home() {
                 </p>
               </div>
 
-              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
-                
-                <div className="glass-panel p-6 rounded-2xl border border-white/10 flex items-center gap-4 hover:border-[#4285F4]/40 transition-all group">
-                  <div className="w-16 h-16 rounded-2xl overflow-hidden bg-slate-800 flex-shrink-0 border border-[#4285F4]/30">
-                    <img 
-                      src="/manus-storage/avatar-tech_7987a5e9.png" 
-                      alt="CEO Avatar" 
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform"
-                      onError={(e)=>{ (e.target as HTMLElement).style.display = 'none'; }}
-                    />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-white font-['Space_Grotesk']">Alexandre Voss</h4>
-                    <p className="text-xs text-[#4285F4] font-mono">Fundador & CEO</p>
-                    <p className="text-xs text-slate-400 mt-1">Ex-arquiteto de sistemas distribuídos e Web3.</p>
-                  </div>
-                </div>
-
-                <div className="glass-panel p-6 rounded-2xl border border-white/10 flex items-center gap-4 hover:border-[#34A853]/40 transition-all group">
-                  <div className="w-16 h-16 rounded-2xl overflow-hidden bg-slate-800 flex-shrink-0 border border-[#34A853]/30">
-                    <img 
-                      src="/manus-storage/avatar-tech_7987a5e9.png" 
-                      alt="CTO Avatar" 
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform"
-                      onError={(e)=>{ (e.target as HTMLElement).style.display = 'none'; }}
-                    />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-white font-['Space_Grotesk']">Dr. Helena Rostova</h4>
-                    <p className="text-xs text-[#34A853] font-mono">Diretora de IA & TON</p>
-                    <p className="text-xs text-slate-400 mt-1">PhD em Inteligência Artificial Aplicada.</p>
-                  </div>
-                </div>
+              <div className="lg:col-span-7 glass-panel p-8 rounded-2xl border border-white/10">
+                <h4 className="font-bold text-white font-['Space_Grotesk']">Felipe Marcos de Abreu Aquino</h4>
+                <p className="text-xs text-[#4285F4] font-mono mt-1">Fundador e CEO • Impulso Digital Soluções em IA</p>
+                <p className="text-xs text-slate-400 mt-3">Responsável pela concepção do projeto AUR I.D. Informações sobre equipe, parceiros, auditorias e integrações serão publicadas somente após confirmação documental.</p>
+              </div>
 
               </div>
 
@@ -677,52 +640,29 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CONTRACT SECTION */}
+      {/* CONTRACT STATUS */}
       <section id="contract" className="py-24 relative border-t border-white/10">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
-          
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#4285F4]/10 via-[#34A853]/10 to-[#FBBC05]/10 border border-[#4285F4]/30 text-xs font-medium text-[#4285F4]">
-            <Terminal className="w-3.5 h-3.5" /> Smart Contract Verificado na TON
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FBBC05]/10 border border-[#FBBC05]/30 text-xs font-medium text-[#FBBC05]">
+            <Terminal className="w-3.5 h-3.5" /> Implantação pendente
           </div>
-
           <h2 className="text-3xl sm:text-4xl font-extrabold font-['Space_Grotesk'] tracking-tight">
-            Contrato Oficial do <span className="text-gradient-google">AUR I.D</span>
+            Contrato <span className="text-gradient-google">AUR I.D</span>
           </h2>
-
           <p className="text-slate-300 text-base max-w-2xl mx-auto">
-            Verifique o contrato inteligente diretamente no explorador oficial da blockchain TON. Copie o endereço oficial para negociar em DEXs compatíveis.
+            Ainda não existe endereço de contrato TON confirmado neste projeto. O token só será apresentado como ativo on-chain depois da implantação, validação do supply e publicação do endereço verificável.
           </p>
-
-          <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-white/20 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xl google-glow-blue">
-            <div className="font-mono text-xs sm:text-sm text-[#4285F4] break-all text-left bg-black/40 p-4 rounded-xl border border-white/10 w-full">
-              {contractAddress}
-            </div>
-            <div className="flex items-center gap-3 w-full sm:w-auto flex-shrink-0">
-              <Button 
-                onClick={handleCopyContract}
-                className="w-full sm:w-auto bg-white/10 hover:bg-white/20 text-white font-semibold px-6 py-3 rounded-xl border border-white/20 transition-all"
-              >
-                {copied ? <Check className="w-4 h-4 mr-2 text-[#34A853]" /> : <Copy className="w-4 h-4 mr-2" />}
-                {copied ? "Copiado!" : "Copiar Endereço"}
-              </Button>
-              <a 
-                href={`https://tonscan.org/address/${contractAddress}`} 
-                target="_blank" 
-                rel="noreferrer"
-                className="w-full sm:w-auto"
-              >
-                <Button className="w-full sm:w-auto bg-gradient-to-r from-[#4285F4] to-[#34A853] text-white font-bold px-6 py-3 rounded-xl shadow-lg hover:opacity-90 transition-all">
-                  Tonscan <ExternalLink className="w-4 h-4 ml-2" />
-                </Button>
-              </a>
-            </div>
+          <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-white/20 space-y-3">
+            <p className="font-mono text-sm text-[#FBBC05]">Status: aguardando carteira administradora e implantação em testnet</p>
+            <p className="text-xs text-slate-400">Não envie TON para endereços divulgados como contrato AUR I.D enquanto esta seção indicar implantação pendente.</p>
+            <a href="https://tonscan.org/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-[#4285F4] hover:underline">
+              Abrir explorador TON <ExternalLink className="w-4 h-4" />
+            </a>
           </div>
-
           <div className="flex items-center justify-center gap-6 text-xs text-slate-400 pt-4 font-mono">
-            <span className="flex items-center gap-1.5"><ShieldCheck className="w-4 h-4 text-[#34A853]" /> Auditado por CertiK</span>
-            <span className="flex items-center gap-1.5"><Lock className="w-4 h-4 text-[#4285F4]" /> Liquidez Trancada na TON</span>
+            <span>Auditoria independente pendente</span>
+            <span>Liquidez não criada</span>
           </div>
-
         </div>
       </section>
 
@@ -769,7 +709,7 @@ export default function Home() {
 
             <div>
               <h4 className="font-bold text-white font-['Space_Grotesk'] mb-4">Comunidade Global</h4>
-              <p className="text-xs text-slate-400 mb-4">Junte-se a mais de 64.000 detentores e desenvolvedores no Telegram e X.</p>
+              <p className="text-xs text-slate-400 mb-4">A comunidade oficial será anunciada nos canais verificados da Impulso Digital.</p>
               <div className="flex items-center gap-3">
                 <a href="https://telegram.org" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-[#4285F4] hover:bg-white/10 hover:border-[#4285F4] transition-all">
                   <Globe className="w-5 h-5" />
@@ -787,10 +727,10 @@ export default function Home() {
 
           <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500">
             <div>
-              © 2026 Impulso Digital Tech Ltda. • CNPJ: 48.912.000/0001-88 • Dubai & São Paulo. Todos os direitos reservados.
+              © 2026 Impulso Digital Soluções em IA • CNPJ: 57.291.550/0001-24 • Brasil. Todos os direitos reservados.
             </div>
             <div className="mt-4 sm:mt-0 font-mono text-[#4285F4]">
-              Rede TON • AUR I.D Utility Token • Google Brand Standards
+              Projeto AUR I.D • Integração TON em desenvolvimento
             </div>
           </div>
 
