@@ -547,18 +547,11 @@ export default function Home() {
                     </div>
                   </div>
 
-                  <Button 
-                    onClick={() => {
-                      if (!walletConnected) {
-                        toast.error("Por favor, conecte sua carteira TON primeiro.");
-                        setIsWalletModalOpen(true);
-                      } else {
-                        toast.success(`Staking não está disponível: contrato ainda não implantado.`);
-                      }
-                    }}
-                    className="w-full bg-gradient-to-r from-[#4285F4] via-[#34A853] to-[#FBBC05] text-white font-bold py-4 rounded-xl shadow-lg hover:opacity-90 transition-all text-base"
+                  <Button
+                    className="w-full bg-white/10 text-slate-300 font-bold py-4 rounded-xl border border-white/15 cursor-not-allowed"
+                    disabled
                   >
-                    Staking indisponível
+                    Staking em desenvolvimento
                   </Button>
                 </div>
 
