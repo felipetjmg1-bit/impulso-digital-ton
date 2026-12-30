@@ -51,8 +51,8 @@ Esta alteração foi feita via GitHub API. Não foi executado ambiente Node/pnpm
 - Confirmar em explorador/API independente que o Jetton Master raw está implantado na Mainnet.
 - Registrar evidência de `get_jetton_data()`: total_supply, mintable, admin_address e wallet code.
 - Decodificar TEP-64 e confirmar name, symbol, decimals, image e description.
-- Determinar política de mint, supply máximo, alocação, vesting e governança.
-- Confirmar controle seguro da carteira admin sem compartilhar seed ou chave privada.
+- Validar no bytecode e em testes que o supply máximo é 100.000.000 tokens com 9 decimais, emitido uma única vez para a tesouraria, sem mint público, admin ou upgrade.
+- Confirmar controle seguro da carteira de tesouraria sem compartilhar seed ou chave privada.
 - Implementar e testar TON Connect, leitura de saldo, transferência e tratamento de falhas.
 - Implementar staking apenas se houver contrato específico, auditoria e regras verificáveis.
 - Executar testes automatizados, build, revisão de segurança e teste em testnet antes de qualquer fluxo mainnet.
