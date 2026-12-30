@@ -1,0 +1,29 @@
+name: TON Jetton contract
+on:
+  pull_request:
+    paths:
+      - 'ton-jetton/**'
+      - '.github/workflows/ton-jetton.yml'
+  push:
+    branches:
+      - 'feat/ton-fixed-supply-contract'
+    paths:
+      - 'ton-jetton/**'
+      - '.github/workflows/ton-jetton.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ton-jetton
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - run: npm test

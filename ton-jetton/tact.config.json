@@ -1,0 +1,13 @@
+{
+  "projects": [
+    {
+      "name": "AuroraJetton",
+      "path": "./contracts/aurora.tact",
+      "output": "./build",
+      "options": {
+        "debug": false,
+        "external": false
+      }
+    }
+  ]
+}
