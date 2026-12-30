@@ -6,44 +6,33 @@ import { beginCell, toNano, Dictionary } from '@ton/core';
 import { globSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { buildAuroraMetadata, assertAuroraReleaseMetadata } from '../metadata.ts';
 
 const generated = globSync('build/**/*AuroraJetton.ts');
 assert.equal(generated.length, 1, 'Expected exactly one generated AuroraJetton wrapper');
 const { AuroraJetton, AuroraWallet } = await import(pathToFileURL(resolve(generated[0])).href);
 
-function metadataCell() {
-  const dict = Dictionary.empty(Dictionary.Keys.Buffer(32), Dictionary.Values.Cell());
-  const fields = {
-    name: 'AURORA I.D.',
-    symbol: 'AURORA',
-    decimals: '9',
-    description: 'Token utilitario do ecossistema Impulso Digital.'
-  };
-  for (const [key, value] of Object.entries(fields)) {
-    const keyHash = createHash('sha256').update(key).digest();
-    const valueCell = beginCell().storeBuffer(Buffer.from(value, 'utf8')).endCell();
-    dict.set(keyHash, valueCell);
-  }
-  return beginCell().storeUint(0, 8).storeDict(dict).endCell();
-}
-
 function readMetadataString(content, key) {
-  const dict = content.beginParse().loadUint(8) === 0
-    ? content.beginParse().skip(8).loadDict(Dictionary.Keys.Buffer(32), Dictionary.Values.Cell())
-    : null;
-  assert.ok(dict, 'Expected TEP-64 on-chain metadata prefix 0x00');
+  const slice = content.beginParse();
+  assert.equal(slice.loadUint(8), 0, 'Expected TEP-64 on-chain metadata prefix 0x00');
+  const dict = slice.loadDict(Dictionary.Keys.Buffer(32), Dictionary.Values.Cell());
   const keyHash = createHash('sha256').update(key).digest();
   const value = dict.get(keyHash);
   assert.ok(value, `Missing TEP-64 metadata field: ${key}`);
-  const slice = value.beginParse();
-  return slice.loadBuffer(Math.floor(slice.remainingBits / 8)).toString('utf8');
+  const valueSlice = value.beginParse();
+  return valueSlice.loadBuffer(Math.floor(valueSlice.remainingBits / 8)).toString('utf8');
 }
+
+test('AURORA metadata release gate requires HTTPS or IPFS logo URI', () => {
+  assert.throws(() => assertAuroraReleaseMetadata('data:image/png;base64,invalid'));
+  assert.doesNotThrow(() => assertAuroraReleaseMetadata('ipfs://bafybeigdyrzt5sfp7udm7hu76uh6v2g5j5x4r3s2q1p0n9m8l7k6j5i4h3'));
+});
 
 test('one-time fixed supply, TEP-64 metadata, transfer and burn', async () => {
   const chain = await Blockchain.create();
   const treasury = await chain.treasury('treasury');
   const recipient = await chain.treasury('recipient');
-  const content = metadataCell();
+  const content = buildAuroraMetadata();
   const master = chain.openContract(await AuroraJetton.fromInit(treasury.address, content));
 
   // The first internal message activates the master and issues the supply once.
