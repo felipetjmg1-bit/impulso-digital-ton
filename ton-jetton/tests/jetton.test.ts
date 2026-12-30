@@ -17,14 +17,12 @@ test('one-time fixed supply, non-mintable, transfer and burn', async () => {
   const content = beginCell().storeUint(1, 8).storeStringTail('ipfs://REPLACE_WITH_VERIFIED_CID').endCell();
   const master = chain.openContract(await AuroraJetton.fromInit(treasury.address, content));
 
+  // The master is activated by the first internal message, which issues the supply once.
+  await master.send(treasury.getSender(), { value: toNano('0.2') }, null);
   let data = await master.getGetJettonData();
-  assert.equal(data.totalSupply, 0n);
+  assert.equal(data.totalSupply, 100000000000000000n);
   assert.equal(data.mintable, false);
   assert.equal(data.adminAddress, null);
-
-  await master.send(treasury.getSender(), { value: toNano('0.2') }, null);
-  data = await master.getGetJettonData();
-  assert.equal(data.totalSupply, 100000000000000000n);
 
   const treasuryWalletAddress = await master.getGetWalletAddress(treasury.address);
   const recipientWalletAddress = await master.getGetWalletAddress(recipient.address);
