@@ -38,13 +38,28 @@ contract AuroraIDTest is Test {
         assertEq(token.totalSupply(), EXPECTED_SUPPLY);
     }
 
-    function testTransferFromRequiresAllowance() public {
+    function testTransferFromSucceedsWithAllowance() public {
         uint256 amount = 3 * 10 ** 9;
         token.approve(alice, amount);
 
         vm.prank(alice);
+        token.transferFrom(deployer, bob, amount);
+
+        assertEq(token.balanceOf(bob), amount);
+        assertEq(token.balanceOf(deployer), EXPECTED_SUPPLY - amount);
+        assertEq(token.allowance(deployer, alice), 0);
+        assertEq(token.totalSupply(), EXPECTED_SUPPLY);
+    }
+
+    function testTransferFromRevertsWithoutAllowance() public {
+        uint256 amount = 3 * 10 ** 9;
+
+        vm.prank(alice);
         vm.expectRevert();
         token.transferFrom(deployer, bob, amount);
+
+        assertEq(token.balanceOf(bob), 0);
+        assertEq(token.totalSupply(), EXPECTED_SUPPLY);
     }
 
     function testFuzzTransfersCannotChangeTotalSupply(uint96 rawAmount) public {
