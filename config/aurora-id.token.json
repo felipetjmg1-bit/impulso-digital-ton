@@ -1,0 +1,12 @@
+{
+  "name": "AURORA I.D",
+  "symbol": "AUR I.D",
+  "network": "ton",
+  "decimals": 9,
+  "max_supply_tokens": "100000000",
+  "max_supply_base_units": "100000000000000000",
+  "supply_cap_enforced_on_chain": false,
+  "minting_closed": false,
+  "deployment_status": "unverified",
+  "staking_enabled": false
+}
