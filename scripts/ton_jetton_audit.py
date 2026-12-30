@@ -2,15 +2,13 @@
 """Read-only TON Jetton Master audit. No keys, signing, or deployment."""
 import argparse
 import base64
-import hashlib
 import json
 import re
 import sys
 import urllib.error
 import urllib.request
 
-CAP = 100_000_000_000_000_000
-RAW = re.compile(r"^(-?\d+):([0-9a-fA-F]{64})$")
+RAW = re.compile(r"^(-?\\d+):([0-9a-fA-F]{64})$")
 
 def crc16(data):
     crc = 0
@@ -67,20 +65,37 @@ def rpc(endpoint, address, api_key=None):
         raise ValueError("unexpected Jetton stack shape")
     return stack
 
-def inspect_stack(stack, expected_closed=False):
+def format_units(value, decimals):
+    scale = 10 ** decimals
+    whole, fraction = divmod(value, scale)
+    return str(whole) if decimals == 0 else f"{whole}.{fraction:0{decimals}d}"
+
+def inspect_stack(stack, expected_cap_base_units, decimals, expected_closed=False):
+    if not 0 <= decimals <= 18:
+        raise ValueError("decimals must be between 0 and 18")
+    if expected_cap_base_units <= 0:
+        raise ValueError("expected cap must be positive")
     supply, mintable = number(stack[0]), number(stack[1])
     if supply < 0 or mintable not in (0, -1, 1):
         raise ValueError("invalid Jetton data")
-    return {"total_supply_base_units": str(supply),
-            "total_supply_tokens": str(supply // 10**9) + "." + str(supply % 10**9).zfill(9),
-            "within_cap": supply <= CAP,
-            "mintable": mintable != 0,
-            "expected_closed_matches": (mintable == 0) if expected_closed else None,
-            "admin_stack_type": stack[2][0], "content_stack_type": stack[3][0],
-            "wallet_code_stack_type": stack[4][0],
-            "cap_proven_by_this_query": False}
+    return {
+        "total_supply_base_units": str(supply),
+        "total_supply_tokens": format_units(supply, decimals),
+        "decimals_assumed_for_display": decimals,
+        "expected_cap_base_units": str(expected_cap_base_units),
+        "within_cap": supply <= expected_cap_base_units,
+        "mintable": mintable != 0,
+        "expected_closed_matches": (mintable == 0) if expected_closed else None,
+        "admin_stack_type": stack[2][0],
+        "content_stack_type": stack[3][0],
+        "wallet_code_stack_type": stack[4][0],
+        "cap_proven_by_this_query": False,
+        "decimals_proven_by_this_query": False
+    }
 
 def self_test():
+    cap = 100_000_000_000_000_000
+    decimals = 9
     assert raw_address("0:" + "AB"*32, "mainnet") == "0:" + "ab"*32
     payload = bytes([0x91, 0]) + bytes(32)
     friendly = base64.urlsafe_b64encode(payload + crc16(payload)).decode().rstrip("=")
@@ -90,10 +105,12 @@ def self_test():
         raise AssertionError("network mismatch accepted")
     except ValueError:
         pass
-    stack = [["num", hex(CAP)], ["num", "0x0"], ["slice", ""], ["cell", ""], ["cell", ""]]
-    assert inspect_stack(stack, True)["expected_closed_matches"]
-    stack[0] = ["num", hex(CAP + 1)]
-    assert not inspect_stack(stack)["within_cap"]
+    stack = [["num", hex(cap)], ["num", "0x0"], ["slice", ""], ["cell", ""], ["cell", ""]]
+    report = inspect_stack(stack, cap, decimals, True)
+    assert report["expected_closed_matches"] and report["within_cap"]
+    assert report["total_supply_tokens"] == "100000000.000000000"
+    stack[0] = ["num", hex(cap + 1)]
+    assert not inspect_stack(stack, cap, decimals)["within_cap"]
     print("self-test passed")
 
 def main():
@@ -102,17 +119,20 @@ def main():
     parser.add_argument("--network", choices=("mainnet", "testnet"))
     parser.add_argument("--address")
     parser.add_argument("--endpoint", help="trusted Toncenter-compatible JSON-RPC endpoint")
+    parser.add_argument("--expected-cap-base-units", type=int)
+    parser.add_argument("--decimals", type=int)
     parser.add_argument("--expect-closed", action="store_true")
     args = parser.parse_args()
     if args.self_test:
         self_test()
         return
-    if not all((args.network, args.address, args.endpoint)):
-        parser.error("--network, --address and --endpoint are required")
+    if not all((args.network, args.address, args.endpoint, args.expected_cap_base_units is not None, args.decimals is not None)):
+        parser.error("--network, --address, --endpoint, --expected-cap-base-units and --decimals are required")
     address = raw_address(args.address, args.network)
     stack = rpc(args.endpoint, address)
-    report = {"network": args.network, "master": address, **inspect_stack(stack, args.expect_closed),
-              "limitations": "Getter output does not prove hard cap in bytecode or authenticity of endpoint. Verify code, admin, metadata and independent explorer separately."}
+    report = {"network": args.network, "master": address,
+              **inspect_stack(stack, args.expected_cap_base_units, args.decimals, args.expect_closed),
+              "limitations": "Getter output does not prove hard cap in bytecode, metadata decimals, or authenticity of endpoint. Verify code, admin, TEP-64 metadata and independent explorer separately."}
     print(json.dumps(report, indent=2, ensure_ascii=False))
     if not report["within_cap"] or report["expected_closed_matches"] is False:
         sys.exit(2)
