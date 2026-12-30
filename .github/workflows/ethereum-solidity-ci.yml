@@ -1,0 +1,51 @@
+name: Ethereum Solidity CI
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "ethereum/**"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "ethereum/**"
+      - ".github/workflows/ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ethereum-solidity-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  solidity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+
+      - name: Install pinned Solidity dependencies
+        working-directory: ethereum
+        run: |
+          forge install OpenZeppelin/openzeppelin-contracts@v5.2.0 --no-commit
+          forge install foundry-rs/forge-std@v1.9.6 --no-commit
+
+      - name: Check Solidity formatting
+        working-directory: ethereum
+        run: forge fmt --check
+
+      - name: Compile contracts
+        working-directory: ethereum
+        run: forge build --sizes
+
+      - name: Run unit and fuzz tests
+        working-directory: ethereum
+        run: forge test -vvv
