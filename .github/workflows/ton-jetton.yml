@@ -4,6 +4,12 @@ on:
     paths:
       - 'ton-jetton/**'
       - '.github/workflows/ton-jetton.yml'
+  push:
+    branches:
+      - 'feat/ton-fixed-supply-contract'
+    paths:
+      - 'ton-jetton/**'
+      - '.github/workflows/ton-jetton.yml'
   workflow_dispatch:
 permissions:
   contents: read
