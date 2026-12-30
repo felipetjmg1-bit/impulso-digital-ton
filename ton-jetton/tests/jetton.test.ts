@@ -2,7 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Blockchain } from '@ton/sandbox';
 import { beginCell, toNano } from '@ton/core';
-import { AuroraJetton, AuroraWallet } from '../build/aurora_AuroraJetton';
+import { globSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+const generated = globSync('build/**/*AuroraJetton.ts');
+assert.equal(generated.length, 1, 'Expected exactly one generated AuroraJetton wrapper');
+const { AuroraJetton, AuroraWallet } = await import(pathToFileURL(resolve(generated[0])).href);
 test('fixed supply, non-mintable, transfer and burn', async () => {
  const chain = await Blockchain.create();
  const treasury = await chain.treasury('treasury');
