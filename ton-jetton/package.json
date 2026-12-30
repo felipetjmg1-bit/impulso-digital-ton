@@ -2,6 +2,7 @@
   "name": "aurora-id-ton-jetton",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "build": "tact --config tact.config.json",
     "test": "tsx --test tests/*.test.ts"
