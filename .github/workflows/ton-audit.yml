@@ -1,0 +1,23 @@
+name: TON read-only audit self-test
+on:
+  pull_request:
+    paths:
+      - 'scripts/ton_jetton_audit.py'
+      - '.github/workflows/ton-audit.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/ton_jetton_audit.py'
+      - '.github/workflows/ton-audit.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/ton_jetton_audit.py --self-test
+      - run: python -m py_compile scripts/ton_jetton_audit.py
